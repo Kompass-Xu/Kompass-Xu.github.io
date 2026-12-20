@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f0e6">
+<meta name="description" content="A drawing, three acts of delegation, and a test of the original. An interactive work for one hand and one machine.">
+<title>Prove You’re the Original · 请证明你是原作</title>
+<style>*{box-sizing:border-box}
+:root{--paper:#f5f1e6;--ink:#221f19;--red:#b92b1c;--mud:#655f54;--line:#b2aa9b;--book:Baskerville,"Baskerville Old Face","Times New Roman",STSong,SimSun,serif;--code:"Consolas","Courier New",monospace;--sans:Arial,"Microsoft YaHei",sans-serif}
+html{color:var(--ink);background:var(--paper);font:16px/1.4 var(--sans);-webkit-text-size-adjust:100%}
+body,h1,h2,h3,p,figure,button{margin:0}
+body{background:radial-gradient(ellipse at 50% 36%,#fffdf720 40%,#b59e7b15);min-width:294px}
+button{appearance:none;border:none;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--red);outline-offset:5px}
+button:not(:disabled):active{transform:translateY(1px)}
+button,svg,canvas{vertical-align:middle}
+button{-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#texture{position:fixed;z-index:6;inset:0;pointer-events:none;opacity:.8;mix-blend-mode:multiply}
+#book{max-width:1840px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:0 clamp(22px,5.15vw,100px)}
+.mast,.colophon,.identity,.tools,.controls,.sidehead,.fieldhead,.cap,.slipfoot,.sliphead,.recordbar,.marked,.markkey,.typeline{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.mast{border-bottom:1.5px solid var(--ink);height:clamp(66px,9.8vh,105px)}
+.identity{gap:14px;text-transform:uppercase;font:600 13px var(--code);letter-spacing:.17em}
+.tools{gap:19px;font:14px var(--sans)}
+.tools button{min-height:42px;display:flex;align-items:center;gap:10px}
+.tools button:hover,.link:hover,.ghost:hover{color:var(--red)}
+#lang{border-left:1px solid var(--line);min-height:23px;padding-left:19px;font-size:14px}
+#sound[aria-pressed=false] svg{opacity:.44}
+#sound[aria-pressed=false]{text-decoration:line-through}
+.colophon,.eyebrow,.sidehead,.markkey,.cap,.typeline,.sliphead,.slipfoot,.mono{font:12px/1.35 var(--code);letter-spacing:.1em;text-transform:uppercase}
+.colophon{margin-top:auto;border-top:1px solid var(--ink);min-height:clamp(50px,7.5vh,84px);font-size:12px;letter-spacing:.105em}
+#fright{display:flex;align-items:center;gap:12px;text-align:right}
+#fright:before{content:'';height:10px;width:10px;background:var(--red);border-radius:50%;flex:none}
+#scene{flex:1;display:flex;flex-direction:column;justify-content:center}
+.cover{display:grid;grid-template-columns:46% 54%;position:relative;align-items:center;padding:4vh 0}
+.coverintro{position:relative;z-index:1;padding-left:2.3vw;pointer-events:none}
+.coverintro button{pointer-events:auto}
+.eyebrow{color:var(--red);letter-spacing:.14em;font-size:clamp(11px,.9vw,15px);font-weight:600}
+.eyebrow:before{display:inline-block;content:'';width:28px;height:1.6px;background:var(--red);vertical-align:middle;margin-right:13px}
+h1,h2,h3{font-family:var(--book);font-weight:400;letter-spacing:-.052em;line-height:1.03}
+h1{font-size:clamp(65px,min(7.95vw,14vh),155px);line-height:.92;margin:.29em 0 .3em;white-space:nowrap}
+h1 em{font-weight:400}
+.lead{max-width:29em;font-size:clamp(16px,1.33vw,23px);line-height:1.55;letter-spacing:-.01em}
+.coverintro .lead{max-width:21em}
+.coverintro .controls{margin-top:clamp(26px,5vh,54px);gap:24px}
+.fine{font-family:var(--code);font-size:12px;line-height:1.5;letter-spacing:.04em;color:var(--mud)}
+#plate{width:100%;max-height:72vh;aspect-ratio:850/750;object-fit:contain;transform:rotate(-1.25deg);animation:inkIn .65s ease both}
+@keyframes inkIn{from{opacity:0;transform:translateY(9px)}to{opacity:1}}
+.controls{justify-content:flex-start;flex-wrap:wrap;row-gap:9px}
+.primary,.alt{font-size:clamp(15px,1.1vw,19px);font-weight:500;display:inline-flex;align-items:center;gap:24px;padding:0 clamp(18px,1.75vw,36px);min-height:clamp(48px,6.8vh,68px);transition:background .18s,color .18s,border-color .18s;border:1px solid var(--ink)}
+.primary{background:var(--ink);color:var(--paper)}
+.alt{color:var(--ink)}
+.primary:not(:disabled):hover{background:var(--red);border-color:var(--red)}
+.alt:not(:disabled):hover{background:#201e1b0e}
+.primary svg,.alt svg{flex:none}
+#begin{min-height:clamp(53px,7.2vh,71px);gap:clamp(47px,5vw,94px);font-size:clamp(17px,1.3vw,22px)}
+.link,.ghost{font-size:15px;min-height:44px}
+.link{text-decoration:underline;text-underline-offset:4px}
+.stage{padding:clamp(24px,4vh,58px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,22%);column-gap:clamp(35px,4.4vw,88px);align-items:stretch}
+.field{min-width:0}
+h2{font-size:clamp(40px,min(4.65vw,8vh),89px);margin:.16em 0 .11em}
+.hint{font-size:clamp(15px,1.12vw,19px);min-height:1.55em;line-height:1.55;max-width:69em}
+.desk{margin:clamp(17px,2.8vh,36px) 0 0;position:relative}
+.frame{position:relative;background:linear-gradient(#fffcf575,#fffcf529),radial-gradient(#64605446 .65px,transparent .86px);background-size:100% 100%,16px 16px;background-position:center;border:1px solid var(--line);box-shadow:2px 2px 0 0 var(--paper),3px 3px 0 0 #b6ab96}
+#paper{display:block;width:100%;aspect-ratio:1000/430;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-phase=draw] #paper{touch-action:none;cursor:crosshair}
+.tick{position:absolute;width:20px;height:20px;pointer-events:none}
+.tick:before,.tick:after{position:absolute;content:'';background:var(--ink)}
+.tick:before{height:1px;width:100%;top:50%}
+.tick:after{width:1px;height:100%;left:50%}
+.t1{left:-10px;top:-10px}.t2{right:-10px;top:-10px}.t3{left:-10px;bottom:-10px}.t4{right:-10px;bottom:-10px}
+#empty,#counter{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mud);display:flex;align-items:center;gap:9px;flex-direction:column;white-space:nowrap}
+#empty svg{width:34px;height:34px;stroke:var(--red)}
+#counter{left:auto;right:12px;top:auto;bottom:12px;transform:none;color:var(--red);background:var(--paper);font-size:14px;padding:3px}
+[hidden]{display:none!important}
+.cap{margin:14px 0 0;color:var(--mud);letter-spacing:.06em;min-height:18px;font-size:12px}
+.cap>span:last-child{text-align:right}
+.key,.markkey{flex-wrap:wrap;display:flex;align-items:center;gap:12px}
+.key i{display:inline-block;width:24px;height:2px;background:currentColor;vertical-align:middle;margin-right:7px}
+.red,.error{color:var(--red)}
+.field>.controls{margin-top:clamp(15px,2.7vh,30px);min-height:clamp(48px,6.8vh,68px)}
+.side{display:flex;flex-direction:column;justify-content:flex-start;border-left:1px solid var(--line);padding-left:clamp(22px,2.8vw,53px)}
+.sidehead{padding:0 0 10px;border-bottom:1px solid var(--ink);font-weight:600;letter-spacing:.08em}
+.sidehead small{font-weight:400;font-size:12px;color:var(--mud)}
+.versions{flex:1;display:grid;grid-template-rows:repeat(4,minmax(77px,1fr))}
+.version{display:flex;flex-direction:column;border-bottom:1px solid var(--line);justify-content:center;padding:10px 0;position:relative;gap:4px}
+.version.pending{color:#807a6e}
+.version.pending:after{content:'';display:block;width:100%;height:30px;background:repeating-linear-gradient(117deg,transparent,transparent 5px,#72695025 5px,#72695025 6px)}
+.version .typeline{font-size:12px;letter-spacing:.04em}
+.version.fresh .typeline{color:var(--red);font-weight:600}
+.version.fresh .typeline span:first-child:before{content:'●';padding-right:6px}
+.version canvas{width:100%;height:clamp(42px,7.6vh,100px);object-fit:contain}
+.sideend{margin-top:20px;position:relative;min-height:63px;display:flex;flex-direction:column;justify-content:center}
+.sideend p{font:italic clamp(18px,1.55vw,27px)/1.16 var(--book)}
+#soundwarn{max-width:22em;color:var(--red);font-size:12px}
+.stamp{border:3px double currentColor;box-shadow:0 0 0 1px currentColor,inset 0 0 0 1px currentColor;transform:rotate(-6deg);text-align:center;padding:.17em .36em .13em;font:700 clamp(22px,1.85vw,34px)/1.14 Arial,sans-serif;letter-spacing:.085em;align-self:center;width:max-content;color:var(--red);mix-blend-mode:multiply}
+.stamp.pass{color:var(--ink)}
+.stamp span{display:block;font:12px/1.55 var(--code);letter-spacing:.07em;border-top:1px solid}
+.sideend .stamp{animation:press .38s ease-out}
+@keyframes press{from{transform:rotate(-8deg) scale(1.45);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+.legendnum{font-variant-numeric:tabular-nums;font-family:var(--code)}
+#record{background:var(--paper);color:var(--ink);width:min(740px,96vw);max-height:95svh;max-width:100%;padding:0;border:none;overscroll-behavior:contain}
+#record::backdrop{background:#14120de3}
+.recordbar{padding:10px 18px;background:var(--ink);color:var(--paper);position:sticky;top:0;z-index:4}
+.recordbar button{min-height:42px;font-size:15px}
+.recordbar button:first-child{display:flex;align-items:center;gap:10px}
+.slip{padding:5% 6%;background:var(--paper);overflow:hidden}
+.sliphead,.slipfoot{padding-bottom:10px;border-bottom:1px solid}
+.slip h3{font-size:clamp(26px,5.6vw,47px);margin:.45em 0 .2em}
+.slip .subtitle{font:italic 18px/1.3 var(--book)}
+.slip img{display:block;width:100%;height:auto}
+.slip .compare{background:radial-gradient(#6059465b .6px,transparent .8px);background-size:13px 13px;margin:16px 0 10px;border-block:1px solid var(--line)}
+.marked{margin:24px 0;border-block:1px solid;padding:20px 12px 20px 0;gap:12px}
+.marked .stamp{font-size:23px}
+.metric{font:36px var(--book)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.strip>div{border-top:1px solid var(--line);padding:10px 0}
+.strip .mono{font-size:11px}
+.slipfoot{border-bottom:0;border-top:1px solid;padding:12px 0 0;margin-top:18px;font-size:11px}
+.slip .fine{line-height:1.45;letter-spacing:0}
+.slip .reading{margin:14px 0;font:16px/1.42 var(--sans)}
+.slip .markkey{font-size:11px}
+:lang(zh) h1,:lang(zh) h2,:lang(zh) h3{font-family:STSong,SimSun,serif;font-weight:500;letter-spacing:-.04em}
+:lang(zh) h1{line-height:1.08}
+:lang(zh) h1 em{font-style:normal}
+:lang(zh) .sideend p{font-style:normal;line-height:1.5}
+@media(min-width:801px) and (min-aspect-ratio:16/10){
+.stage{max-width:calc(100vh * 1.6);width:100%;margin:auto;padding:2.5vh 0}
+body:not([data-phase=title]) .mast{height:max(57px,8vh)}
+body:not([data-phase=title]) .colophon{min-height:max(38px,6vh)}
+.desk{margin-top:max(16px,2.2vh)}
+.field>.controls{margin-top:1.8vh}
+.cap{margin-top:11px}
+h2{font-size:clamp(35px,7.1vh,87px)}
+.sideend{min-height:54px;margin-top:17px}
+.sideend p{font-size:min(2.65vh,26px)}
+}
+@media(max-width:1000px) and (min-width:801px){
+.stage{column-gap:30px;grid-template-columns:minmax(0,1fr) 185px}
+.side{padding-left:18px}
+.version canvas{height:44px}
+.controls{gap:12px}
+.primary,.alt{gap:14px;padding:0 16px}
+.cap{font-size:11px}
+}
+@media(max-width:800px){
+#book{padding:0 5.3vw}
+.mast{height:66px}.identity{font-size:11px;letter-spacing:.11em;gap:8px}.identity svg{width:30px}
+.colophon{min-height:53px;font-size:10px;letter-spacing:.04em}
+.tools{gap:13px;font-size:13px}#lang{padding-left:13px;font-size:13px}
+.cover{display:flex;align-items:center;flex-direction:column-reverse;padding:22px 0 30px;gap:7px}
+.coverintro{width:100%;padding:0}
+#plate{max-height:38svh;max-width:460px;width:91%;margin:0 auto}
+h1{font-size:clamp(59px,14.2vw,85px);margin:.25em 0}
+.coverintro .lead{font-size:16px;max-width:23em}.coverintro .controls{margin-top:21px}
+.eyebrow{font-size:11px}
+.stage{display:flex;flex-direction:column;gap:23px;padding:26px 0}
+.field>.controls{margin-top:16px;gap:10px}
+h2{font-size:clamp(35px,8vw,55px);margin:.24em 0 .18em}
+.hint{font-size:15px}
+.side{padding:0;border:0}.sidehead{padding-bottom:7px;font-size:11px}.versions{display:grid;grid-template-rows:1fr;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.version{justify-content:flex-start;padding-top:10px}
+.version canvas{height:44px}
+.version.pending:after{height:35px}
+.version .typeline{align-items:flex-start;flex-direction:column;gap:2px;font-size:11px}
+.sideend{min-height:0;margin-top:14px;align-items:flex-start}.sideend p{font-size:17px}.sideend .stamp{align-self:flex-end;transform:rotate(-3deg);margin-top:8px}
+#paper{min-height:0}
+.sideend .stamp{transform-origin:95% 50%;animation:none}
+#lang{position:relative}#lang:after{content:'';position:absolute;top:-10px;left:2px;bottom:-10px;right:-9px}
+.tools #sound{min-width:40px;justify-content:center}
+.cap{font-size:10px;letter-spacing:.025em;gap:8px;margin-top:11px}
+.cap .key{gap:7px}.key i{width:14px;margin-right:4px}
+.primary,.alt{font-size:14px;min-height:47px;padding:0 14px;gap:10px}
+#begin{gap:52px}
+.link,.ghost{font-size:14px}.sidehead small{font-size:11px}
+#empty svg{width:25px;height:25px}
+#empty{font-size:11px}
+}
+@media(max-width:540px){
+.field .controls{column-gap:8px}
+h2{text-wrap:balance}
+.tools #sound span{display:none}#sound[aria-pressed=false] svg{opacity:.25}
+.mast{height:59px}.identity{font-size:10px}.colophon{min-height:48px;font-size:9px}
+#fright{gap:6px}#fright:before{width:6px;height:6px}
+#paper{aspect-ratio:1000/430}
+#texture{opacity:.48}
+#record .strip{grid-template-columns:1fr 1fr;gap:5px 10px}.sliphead,.slipfoot{font-size:9px}.slip .reading{font-size:14px}.slip .fine{font-size:11px}.slip .stamp{font-size:15px}.stamp span{font-size:10px}
+.marked{padding-right:3px}.metric{font-size:26px}.slip .mono{font-size:10px}
+}
+@media(max-width:380px){.identity{letter-spacing:.06em}.tools{gap:8px}#lang{padding-left:8px}.controls{gap:8px}.alt,.primary{gap:7px;padding:0 10px;font-size:13px}.colophon{font-size:8.5px}.hint{font-size:14px}.version .typeline{font-size:10px}.sideend{margin-top:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body{margin:0!important;background:white!important;overflow:visible!important;min-height:0!important;height:auto!important}
+ body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #book,#texture,.recordbar,.sr{display:none!important}
+ body[data-phase=result] #record, #record[open]{position:static!important;display:block!important;width:210mm!important;height:auto!important;margin:0!important;max-height:none!important;padding:0!important;overflow:visible!important}
+ body:not([data-phase=result]) #book{display:block!important}
+ #record::backdrop{display:none}
+ #record,.slip{background:white!important}
+ .slip{padding:17mm 16mm!important}
+ .slip h3{font-size:46px!important}
+ .marked .stamp{font-size:24px!important}.slip .subtitle{font-size:19px!important}
+ .slip .reading{font-size:17px!important}.slip .fine{font-size:14px!important}
+}
+</style>
+</head>
+<body data-phase="title">
+<div id="texture" aria-hidden="true"></div>
+<div id="book">
+<header class="mast">
+  <div class="identity"><svg aria-hidden="true" width="38" height="27" viewBox="0 0 38 27" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 13.5h36M19 0v27" stroke-width=".75"/><circle cx="13" cy="13.5" r="10.2"/><circle cx="19" cy="13.5" r="10.2"/><circle cx="25" cy="13.5" r="10.2"/></svg><span id="brand"></span></div>
+  <div class="tools">
+  <button id="sound"><svg width="23" height="18" viewBox="0 0 23 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 7v4M5 4v10M9 1v16M13 5v8M17 3v12M21 7v4"/></svg><span></span></button>
+  <button id="lang"></button>
+  </div>
+</header>
+<main id="scene"></main>
+<footer class="colophon"><span id="fleft"></span><span id="fright"></span></footer>
+</div>
+<dialog id="record" aria-labelledby="recordTitle"></dialog>
+<div class="sr" id="announce" aria-live="polite"></div>
+<script>/* The registration rule. Browser and Node share the same functions. */
+(function(g){
+'use strict';
+const N = 192, threshold = 4;
+const clamp = (x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
+const dist = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function span(P){
+  const x=P.map(p=>p.x),y=P.map(p=>p.y);
+  return Math.max(Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y));
+}
+function lengthOf(P){let sum=0;for(let i=1;i<P.length;i++)sum+=dist(P[i],P[i-1]);return sum}
+function resample(P,n=N){
+  if(P.length<2||!Number.isFinite(span(P))||span(P)<1e-6)throw Error("A stroke needs extent");
+  const a=[0];for(let i=1;i<P.length;i++)a[i]=a[i-1]+dist(P[i],P[i-1]);
+  let i=1;
+  return Array.from({length:n},(_,k)=>{
+    const d=k/(n-1)*a[a.length-1];
+    while(i<P.length-1&&a[i]<d)i++;
+    const t=(d-a[i-1])/(a[i]-a[i-1]||1);
+    const p=P[i-1],q=P[i];
+    return {x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,w:(p.w??1)+((q.w??1)-(p.w??1))*t};
+  });
+}
+function delegate(P){
+  // Local symmetric kernel contracts near both ends so a straight stroke stays straight.
+  const Q=P.map((p,i)=>{
+    const r=Math.min(i,P.length-1-i,26);
+    let x=0,y=0,total=0;
+    for(let k=-r;k<=r;k++){
+      const a=Math.exp(-0.5*(k/9.6)**2);
+      total+=a;x+=P[i+k].x*a;y+=P[i+k].y*a;
+    }
+    return {x:x/total,y:y/total,w:0.95};
+  });
+  return resample(Q);
+}
+function compare(A,B){
+  const s=span(A)||1;
+  const offsets=A.map((p,i)=>dist(p,B[i])/s);
+  const drift=offsets.reduce((a,b)=>a+b,0)*100/offsets.length;
+  const display=Math.round(drift*100)/100;
+  return {offsets,drift,display,pass:display<=threshold,signal:offsets.map(v=>clamp(v*7))};
+}
+function id(P){
+  let n=53;
+  for(const p of P)n=(n*31+Math.round(p.x*13)+Math.round(p.y*173))%1000000;
+  return String(n).padStart(6,"0");
+}
+g.Trace={N,threshold,clamp,dist,span,lengthOf,resample,delegate,compare,id};
+})(typeof module==='object'?module.exports:window);
+</script>
+<script>/* Prove You're the Original · a small acoustic printing press.
+   This score uses no audio samples, network requests or microphone input.
+   Gestures shape a real-time graphite voice. Each comparison writes the
+   distances between the two paths into a finite sound buffer. */
+(() => {
+  'use strict';
+  const TAU = 2 * Math.PI;
+  const clip = x => Math.min(1, Math.max(0, Number(x) || 0));
+  const mix = (x, y, a) => x + (y - x) * a;
+  let ctx, bus, master, grain, pen, sweepVoice;
+  let enabled = true;
+  const cache = new Map();
+
+  // Repeatable textures for two prints of the same record.
+  function noise(seed) {
+    return () => {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      return (seed >>> 0) / 2147483648 - 1;
+    };
+  }
+  function sheet(seconds, channels = 1) {
+    return ctx.createBuffer(channels, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
+  }
+  function usable() {
+    return enabled && ctx && ctx.state !== 'closed' && master;
+  }
+  function unlock() {
+    if (!enabled) return null;
+    try {
+      if (!ctx || ctx.state === 'closed') {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return null;
+        const ac = new Audio({latencyHint: 'interactive'});
+        bus = ac.createDynamicsCompressor();
+        bus.threshold.value = -11;
+        bus.knee.value = 7;
+        bus.ratio.value = 5;
+        bus.attack.value = 0.002;
+        bus.release.value = 0.115;
+        master = ac.createGain();
+        master.gain.value = 0.87;
+        bus.connect(master);
+        master.connect(ac.destination);
+        ctx = ac;
+        cache.clear();
+        pen = sweepVoice = grain = null;
+      }
+      if (ctx.state !== 'running') {
+        const request = ctx.resume();
+        if (request && request.catch) request.catch(() => {});
+      }
+      return ctx;
+    } catch (_) {
+      // A denied or absent output device must never prevent drawing.
+      return null;
+    }
+  }
+  function play(buffer) {
+    const source = ctx.createBufferSource();
+    const level = ctx.createGain();
+    source.buffer = buffer;
+    source.connect(level);
+    level.connect(bus);
+    const voice = {source, level};
+    source.onended = () => {
+      source.disconnect();
+      level.disconnect();
+      if (sweepVoice === voice) sweepVoice = null;
+    };
+    source.start();
+    return voice;
+  }
+  function release(voice) {
+    if (!voice || !ctx || ctx.state === 'closed') return;
+    const now = ctx.currentTime;
+    const gain = voice.level.gain;
+    if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(now);
+    else gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(0, now, 0.006);
+    try { voice.source.stop(now + 0.045); } catch (_) {}
+  }
+  function stopSweep() {
+    release(sweepVoice);
+    sweepVoice = null;
+  }
+  function lift() {
+    release(pen);
+    pen = null;
+  }
+  function stop() {
+    lift();
+    stopSweep();
+  }
+  function toggle(on) {
+    enabled = !!on;
+    if (enabled) unlock();
+    else stop();
+    if (master && ctx && ctx.state !== 'closed') {
+      master.gain.setTargetAtTime(enabled ? 0.87 : 0, ctx.currentTime, 0.006);
+    }
+    return enabled;
+  }
+
+  // A strip of abrasive paper. A moving narrow band follows the turns of
+  // the stylus; a wider, quieter band keeps the surface audible underneath.
+  function startPen() {
+    if (!grain) {
+      grain = sheet(1.47);
+      const data = grain.getChannelData(0), rnd = noise(63019);
+      let tooth = 0;
+      for (let i = 0; i < data.length; i++) {
+        tooth *= 0.948;
+        if (rnd() > 0.988) tooth += 0.6;
+        const t = i / ctx.sampleRate;
+        data[i] = rnd() * (0.36 + tooth + 0.12 * Math.sin(136 * t) + 0.1 * Math.sin(349 * t));
+      }
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = grain;
+    source.loop = true;
+    const tip = ctx.createBiquadFilter();
+    tip.type = 'bandpass';
+    tip.frequency.value = 1930;
+    tip.Q.value = 2;
+    const body = ctx.createBiquadFilter();
+    body.type = 'bandpass';
+    body.frequency.value = 740;
+    body.Q.value = 0.78;
+    const bed = ctx.createGain();
+    bed.gain.value = 0.45;
+    const level = ctx.createGain();
+    level.gain.value = 0;
+    source.connect(tip);
+    source.connect(body);
+    body.connect(bed);
+    bed.connect(level);
+    tip.connect(level);
+    level.connect(bus);
+    const voice = {source, level, tip};
+    source.onended = () => {
+      [source, tip, body, bed, level].forEach(node => node.disconnect());
+      if (pen === voice) pen = null;
+    };
+    source.start();
+    return voice;
+  }
+  function touch(speed, bend, pressure = 0.5) {
+    if (!usable()) return;
+    const v = Math.sqrt(clip(speed)), c = Math.sqrt(clip(bend)), p = clip(pressure);
+    if (!pen) pen = startPen();
+    const now = ctx.currentTime;
+    pen.tip.frequency.setTargetAtTime(1090 + 1210 * v + 1930 * c, now, 0.013);
+    pen.tip.Q.setTargetAtTime(1.1 + 3.8 * c, now, 0.016);
+    pen.source.playbackRate.setTargetAtTime(0.54 + 0.88 * v, now, 0.017);
+    const gain = pen.level.gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime((0.18 + 0.65 * v + 0.2 * c) * (0.52 + 0.62 * p), now, 0.007);
+    // A stationary pointer should never hum.
+    gain.setTargetAtTime(0, now + 0.045, 0.023);
+  }
+
+  // Small envelopes of impact noise, paper and ringing metal. All cues
+  // share the same physical materials; an accepted print rings once, a
+  // rejected print catches in the mechanism and strikes the plate twice.
+  function makeCue(name) {
+    const out = sheet(0.86);
+    const samples = out.getChannelData(0), sr = out.sampleRate;
+    const rnd = noise(39401);
+    function hit(start, pitch, level, decay, dust = 0.22) {
+      const first = Math.round(start * sr);
+      const n = Math.min(samples.length - first, Math.round(sr * decay * 7));
+      for (let j = 0; j < n; j++) {
+        const t = j / sr;
+        const phase = TAU * pitch * (t + 0.0019 * (1 - Math.exp(-135 * t)));
+        const body = Math.sin(phase) + 0.4 * Math.sin(phase * 1.94) + 0.2 * Math.sin(phase * 3.25);
+        const edge = dust * rnd() * Math.exp(-t * 144);
+        samples[first + j] += level * Math.min(1, t * 1800) * (edge + body * Math.exp(-t / decay));
+      }
+    }
+    function fold(start, duration, level) {
+      const first = Math.round(start * sr), steps = Math.round(duration * sr);
+      let lo = 0, hi = 0;
+      for (let j = 0; j < steps; j++) {
+        const t = j / steps, x = rnd();
+        lo += (x - lo) * 0.049;
+        hi += (x - hi) * (0.2 + 0.17 * t);
+        const wave = 0.81 + 0.14 * Math.sin(83 * t) + 0.11 * Math.sin(42 * t);
+        samples[first + j] += level * Math.sin(t * Math.PI) * wave * (hi - lo);
+      }
+    }
+    if (name === 'open') {
+      hit(0, 282, 0.24, 0.021);
+      fold(0.032, 0.44, 0.34);
+      hit(0.31, 127, 0.22, 0.048);
+      hit(0.326, 706, 0.065, 0.09);
+    } else if (name === 'choose') {
+      hit(0, 514, 0.16, 0.012, 0.65);
+      hit(0.036, 250, 0.115, 0.02);
+    } else if (name === 'file') {
+      fold(0, 0.215, 0.31);
+      hit(0.11, 344, 0.23, 0.021, 0.49);
+      hit(0.125, 156, 0.28, 0.044);
+      hit(0.164, 1040, 0.025, 0.064);
+    } else if (name === 'accept' || name === 'reject') {
+      hit(0, 99, 0.48, 0.063, 0.62);
+      hit(0.009, 281, 0.24, 0.033, 0.43);
+      hit(0.043, 615, 0.078, 0.049);
+      if (name === 'accept') {
+        hit(0.114, 743, 0.092, 0.132, 0.075);
+        hit(0.119, 1114, 0.041, 0.085, 0.04);
+      } else {
+        hit(0.19, 91, 0.38, 0.057, 0.43);
+        hit(0.195, 208, 0.2, 0.062);
+        hit(0.22, 221, 0.113, 0.101);
+      }
+    } else if (name === 'reset') {
+      fold(0, 0.28, 0.23);
+      fold(0.085, 0.27, 0.18);
+      hit(0.265, 193, 0.15, 0.026);
+    }
+    return out;
+  }
+  function cue(name) {
+    if (!usable()) return;
+    if (!['open', 'choose', 'file', 'accept', 'reject', 'reset'].includes(name)) return;
+    if (!cache.has(name)) cache.set(name, makeCue(name));
+    play(cache.get(name));
+  }
+
+  // Read left to right in gesture order. No discrepancy means no high
+  // resonant layer. Large discrepancies bend the sound upwards, open the
+  // paper filter and carve a stronger pulse into the carriage.
+  function sweep(deltas, seconds, mode) {
+    if (!usable()) return;
+    stopSweep();
+    const points = deltas && deltas.length ? Array.from(deltas, clip) : [0];
+    const duration = Math.min(30, Math.max(0.06, Number(seconds) || 1));
+    const out = sheet(duration, 2);
+    const left = out.getChannelData(0), right = out.getChannelData(1);
+    const rnd = noise(8913), sr = out.sampleRate;
+    const machine = mode === 'machine', replay = mode === 'replay';
+    const base = machine ? 135 : replay ? 181 : 218;
+    let rotor = 0, phase = 0, gear = 0, hi = 0, lo = 0;
+    for (let i = 0; i < left.length; i++) {
+      const t = i / sr, progress = i / (left.length - 1);
+      const f = progress * (points.length - 1);
+      const k = Math.floor(f);
+      const distance = mix(points[k], points[k + 1] ?? points[k], f - k);
+      const d = Math.sqrt(distance);
+      const edge = Math.max(0, Math.min(1, t / 0.024, (duration - t) / 0.052));
+      const sweepShape = Math.sin(Math.PI * progress);
+      gear = (gear + (machine ? 18 + 7 * sweepShape : 8.5) / sr) % 1;
+      const tooth = (1 - gear) ** 8;
+      const speed = machine ? 0.89 + 0.15 * sweepShape : 1 + 0.075 * progress;
+      rotor += TAU * base * speed / sr;
+      phase += TAU * base * (2.1 + 2.6 * d + (machine ? 0 : 0.18 * progress)) / sr;
+      const x = rnd();
+      lo += (1 - Math.exp(-TAU * 480 / sr)) * (x - lo);
+      hi += (1 - Math.exp(-TAU * (1430 + 2000 * d) / sr)) * (x - hi);
+      const friction = (hi - lo) * (0.115 + 0.11 * d + (machine ? 0.37 : 0.12) * tooth);
+      const bed = (machine ? 0.083 : replay ? 0.019 : 0.038) *
+        (Math.sin(rotor) + 0.29 * Math.sin(2.04 * rotor)) * (0.68 + 0.5 * tooth);
+      const traces = (replay ? 0.145 : 0.081) * d *
+        (Math.sin(phase) + 0.24 * Math.sin(1.51 * phase) + 0.18 * Math.sin(2.04 * phase));
+      const value = edge * (friction + bed + traces);
+      left[i] = value * (1.16 - 0.34 * progress);
+      right[i] = value * (0.82 + 0.34 * progress);
+    }
+    sweepVoice = play(out);
+  }
+
+  window.FolioSound = {
+    unlock, toggle, touch, lift, cue, sweep, stop,
+    get ctx() { return ctx; },
+    get master() { return master; }
+  };
+})();
+</script>
+<script>/* Print textures and original parametric engravings. All geometry is drawn locally. */
+window.Ink=(()=>{
+ const BLACK='#221f19', RED='#b92b1c',tau=Math.PI*2;
+ const {sin,cos,pow,PI}=Math;
+ function rand(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+ function pen(c,color,w,alpha=1){c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';}
+ function segment(c,x,y,u,v){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+ function grain(){
+   const cv=document.createElement('canvas');cv.width=310;cv.height=310;
+   const ctx=cv.getContext('2d'),r=rand(28);
+   const d=ctx.createImageData(310,310);
+   for(let i=0;i<d.data.length;i+=4){
+    d.data[i]=d.data[i+1]=d.data[i+2]=r()>.5?255:0;
+    d.data[i+3]=5+Math.floor(13*r());
+   }
+   ctx.putImageData(d,0,0);
+   pen(ctx,BLACK,.5,.10);
+   for(let i=0;i<700;i++){
+    let x=r()*310,y=r()*310;
+    segment(ctx,x,y,x+6*r()-2,y+3*r()-1);
+   }
+   document.getElementById('texture').style.backgroundImage='url('+cv.toDataURL()+')';
+ }
+ function cover(canvas){
+   canvas.width=1700;canvas.height=1500;
+   const c=canvas.getContext('2d'),r=rand(94);
+   c.scale(2,2);c.translate(425,375);
+   const rad=(x,y,a)=>{c.beginPath();c.arc(x,y,a,0,tau)};
+   pen(c,BLACK,.75,.36);
+   c.setLineDash([2,5]);segment(c,-406,0,404,0);segment(c,0,-365,0,364);c.setLineDash([]);
+   for(const x of [-385,385])for(const y of [-328,328]){
+     pen(c,BLACK,.85,.82);segment(c,x-8,y,x+8,y);segment(c,x,y-8,x,y+8);
+   }
+   for(let i=0;i<160;i++){
+     let t=tau*i/160,a=344.5,b=a+(i%10===0?12:i%5===0?7:3);
+     pen(c,BLACK,.8,i%10===0?.78:.36);
+     segment(c,a*cos(t),a*sin(t),b*cos(t),b*sin(t));
+   }
+   c.save();c.rotate(-.34);
+   // Offset circular red ink well, screened on a diagonal.
+   c.save();c.translate(114,-79);rad(0,0,171);c.clip();
+   c.fillStyle=RED;c.globalAlpha=.99;c.fillRect(-180,-180,360,360);
+   pen(c,'#f7dfbe',.4,.37);
+   for(let i=-360;i<360;i+=2.0)segment(c,i,-181,i-180,181);
+   c.fillStyle='#f8ebd5';
+   for(let i=0;i<6500;i++){c.globalAlpha=r()*.7;c.fillRect(r()*342-171,r()*342-171,r()*1.5,r()*.9)}
+   c.restore();
+   // A family of closed curves curls inwards and buckles across the red field.
+   for(let i=0;i<112;i++){
+    const q=i/111,thick=.56+1.2*pow(sin(PI*q),2)+.55*r();
+    const phase=.14*i;
+    pen(c,BLACK,thick,.70+.27*r());
+    c.beginPath();
+    for(let j=0;j<=720;j++){
+      const t=j*tau/720;
+      const x=(336-222*q)*cos(t)+48*sin(2*t+q*5.3)+34*cos(3*t-q*1.2)+32*sin(t*4+q*5.8)-32*q-12;
+      const y=(265-202*q)*sin(t)+48*cos(2*t-6.7*q)+35*sin(t*3+q*3.6)+31*q+10;
+      const d=.46*sin(33*t+phase)+.25*sin(92*t-q*9)+.44*(r()-.5);
+      c.lineTo(x+d,y+d*sin(t*13));
+    }
+    c.closePath();c.stroke();
+   }
+   c.restore();pen(c,RED,1,.88);
+   for(const [x,y] of [[-279,235],[238,-253]]){rad(x,y,4);c.fillStyle=RED;c.fill();rad(x,y,9);c.stroke()}
+   c.globalAlpha=1;
+ }
+ function fit(cv,w=1000,h=430){
+   const ratio=Math.max(1,Math.min(2.6,window.devicePixelRatio||1));
+   const W=Math.max(1,Math.round(cv.clientWidth*ratio));
+   if(cv.width!==W||cv.height!==Math.round(W*h/w)){cv.width=W;cv.height=Math.round(W*h/w)}
+   const c=cv.getContext('2d');c.setTransform(cv.width/w,0,0,cv.height/h,0,0);
+   c.clearRect(0,0,w,h);return c;
+ }
+ function nib(P){
+   const pts=[];
+   for(let i=0;i<P.length-1;i++){
+     let a=P[Math.max(0,i-1)],b=P[i],d=P[i+1],e=P[Math.min(P.length-1,i+2)];
+     for(let j=0;j<3;j++){
+       const t=j/3;
+       const k=s=>b[s]+.5*t*(d[s]-a[s]+t*(2*a[s]-5*b[s]+4*d[s]-e[s]+t*(3*b[s]-a[s]-3*d[s]+e[s])));
+       pts.push({x:k('x'),y:k('y'),w:(b.w||1)*(1-t)+(d.w||1)*t});
+     }
+   }
+   pts.push(P.at(-1));return pts;
+ }
+ function path(c,P,style={}){
+   if(!P||P.length<2)return;
+   const interpolate=P.length===192;
+   if(interpolate)P=nib(P);
+   const {color=BLACK,size=5,alpha=1,progress=1,dry=false}=style,
+   n=Math.floor(progress*(P.length-1)),r=rand(117);
+   c.save();pen(c,color,size,alpha);
+   if(!dry){
+     c.beginPath();c.moveTo(P[0].x,P[0].y);
+     for(let i=1;i<=n;i++)c.lineTo(P[i].x,P[i].y);
+     c.stroke();
+   }else{
+     const width=(p,i)=>size*(p.w??1)*(.86+.24*sin(i*.22/(interpolate?3:1))+.13*cos(i*.089/(interpolate?3:1)));
+     for(let i=1;i<=n;i++){
+       const p=P[i-1],q=P[i],w=width(p,i);
+       c.lineWidth=w;segment(c,p.x,p.y,q.x,q.y);
+       for(let j=-2;j<=2;j++){
+        c.globalAlpha=alpha*(.28+.36*r());c.lineWidth=.32+1.13*r();
+        const a=(j*.245+.1*r())*w;
+        segment(c,p.x+a*.39,p.y-a,q.x+a*.38+.4*r(),q.y-a+.4*r());
+       }
+       c.globalAlpha=alpha;
+     }
+   }c.restore();
+ }
+ function overlay(c,A,B,t=1,mode='static'){
+   c.save();
+   const n=Math.min(A.length-1,Math.floor((A.length-1)*t));
+   // The band is a printed interpolation, separate from the samples used to judge the mark.
+   for(let k=1;k<18;k++){
+     const u=k/18;
+     pen(c,k<6?BLACK:RED,k%3?.76:1.15,k%3?.35:.55);c.beginPath();
+     for(let i=0;i<=n;i++)c.lineTo(A[i].x*(1-u)+B[i].x*u,A[i].y*(1-u)+B[i].y*u);
+     c.stroke();
+   }
+   for(let i=0;i<=n;i++){
+     const a=A[i],b=B[i];
+     pen(c,RED,i%6?.77:1.25,i%6?.27:.56);
+     segment(c,a.x,a.y,b.x,b.y);
+   }
+   path(c,A,{dry:true,size:5.4,alpha:.98});
+   path(c,B,{color:RED,size:3.6,progress:t});
+   for(let i=0;i<=n;i+=12){
+     c.fillStyle=RED;c.globalAlpha=1;c.beginPath();c.arc(B[i].x,B[i].y,3.7,0,tau);c.fill();
+   }
+   if(mode!=='static'){const p=B[n];c.fillStyle=RED;c.globalAlpha=.17;c.beginPath();c.arc(p.x,p.y,23,0,tau);c.fill();c.globalAlpha=1;c.beginPath();c.arc(p.x,p.y,7,0,tau);c.fill()}
+   c.restore();
+ }
+ return {grain,cover,fit,path,overlay,pen,segment,BLACK,RED};
+})();
+</script>
+<script>(()=>{
+'use strict';
+const $=s=>document.querySelector(s), T=window.Trace,I=window.Ink;
+const noop=()=>{}, S=window.FolioSound||new Proxy({}, {get:()=>noop});
+const main=$('#scene'), dlg=$('#record');
+let cn=false, sound=true, phase='title', history=[], draw=[], pointer=null, lastTime=0, target=null, progress=0, frameid=0, playing=false;
+let note='', previousMark=null;
+const say=(a,b)=>cn?b:a, notify=s=>$('#announce').textContent=s, digit=i=>'0'+i;
+const last=()=>history.at(-1).p,first=()=>history[0].p;
+const method=i=>i===0?say('Original','原件'):history[i]?.kind==='hand'?say('Hand','手绘'):history[i]?.kind==='machine'?say('Machine','代画'):say('Pending','待复制');
+const arrow='<svg width="28" height="14" viewBox="0 0 28 14" stroke="currentColor" fill="none" stroke-width="1.4"><path d="M0 7h26m-6-6 6 6-6 6"/></svg>';
+const pencil='<svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.45"><path d="m5 18 14-14 5 5-14 14-7 2zM5 18l5 5m-3-3L21 6M3 25h22"/></svg>';
+const rings='<svg width="26" height="22" viewBox="0 0 29 23" stroke="currentColor" fill="none" stroke-width="1.4"><circle cx="10" cy="11" r="8.5"/><circle cx="15" cy="11" r="8.5"/><circle cx="20" cy="11" r="8.5"/></svg>';
+const wave='<svg width="21" height="17" viewBox="0 0 21 17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6v5m4-8v11m4-14v17m4-13v9m4-10v11m3-7v3"/></svg>';
+const btn=(id,label,style='primary',icon='',disabled=false)=>'<button id="'+id+'" class="'+style+'"'+(disabled?' disabled':'')+'>'+label+icon+'</button>';
+const result=()=>T.compare(first(),last());
+const pct=()=>result().display.toFixed(2)+'%';
+const keys=()=>'<span class="key"><span><i></i>'+say('Original','原件')+'</span><span class="red"><i></i>'+say('Standard','现行标准')+'</span></span>';
+function stamp(){
+ const pass=result().pass;
+ return '<div class="stamp '+(pass?'pass':'')+'">'+(pass?say('VERIFIED','通过验证'):say('REJECTED','拒绝认证'))+'<span>'+say('DRIFT ','偏移 ')+pct()+'</span></div>';
+}
+function soundLabel(){
+ $('#sound span').textContent=sound?say('Sound on','声音开'):say('Sound off','声音关');
+ $('#sound').setAttribute('aria-label',$('#sound span').textContent);
+ $('#sound').setAttribute('aria-pressed',sound);
+}
+function mast(){
+ document.documentElement.lang=cn?'zh':'en';
+ $('#brand').textContent=say('Registry of Originals','原作登记处');
+ $('#lang').textContent=say('中文','EN');
+ $('#fleft').textContent=history.length?say('FILE  /  ','卷宗  /  ')+T.id(first()):say('STUDY 01    /    DRAWING & SOUND','实验 01    /    绘画与声音');
+ $('#fright').textContent=phase==='title'?say('ONE HAND, ONE MACHINE','一只手，一台机器'):say('LOCAL SESSION','仅本地处理');
+ soundLabel();
+}
+function title(){
+ main.innerHTML='<section class="cover"><div class="coverintro"><div class="eyebrow">'+say('A test of authorship','一次作者身份测试')+'</div><h1>'+say('Prove You’re<br>the <em>Original.</em>','请证明<br>你是原作。')+'</h1><p class="lead">'+say('Draw a line. Make three copies. Will the copies still recognise the original?','画一笔，复制三次。三份副本之后，它们还认得原作吗？')+'</p><div class="controls">'+btn('begin',say('Begin','开始'), 'primary',arrow)+'<span class="fine">'+say('1–2 MIN','约 1–2 分钟')+'</span></div></div><canvas id="plate" width="1700" height="1500" aria-hidden="true"></canvas></section>';
+ I.cover($('#plate'));
+}
+function details(){
+ const n=history.length, round=say('Copy '+digit(n)+' / 03','第 '+digit(n)+' 份 / 共 03 份');
+ switch(phase){
+ case 'draw':return n===0?
+ [say('Registration','登记'),say('Draw one line.','画一条线。'),say('Make one continuous mark. Keep it abstract and leave your real signature out.','请一笔画完一个抽象记号。请勿使用真实签名。')]:
+ [round,say('Trace it by hand.','亲手复描。'),say('Start at the red dot. Follow the faint line in a single stroke.','从红点出发，一笔描过上一份痕迹。')];
+ case 'choice':return [round,say('Who makes this copy?','这次由谁来画？'),say('Trace the line yourself or let the machine smooth it. This copy becomes the new standard.','亲手复描，或让机器磨平弯折。本次副本将成为下一轮的标准。')];
+ case 'auto':return [round,say('The machine is drawing.','机器正在代画。'),say('Small turns disappear. The new line will replace the reference.','细小的转折正在消失。新线条即将替换参照。')];
+ case 'verify':return [say('Verification','核验'),say('Now prove it.','现在，请证明。'),say('Your third copy is the standard. Submit your untouched first mark for comparison.','第三份副本已成为标准。提交未经改动的第一笔，接受核验。')];
+ case 'scan':return [say('Verification','核验'),say('Reading the distance.','正在读取距离。'),say('The registry compares 192 pairs of points along the two lines.','登记处正在比对两条线上相互对应的 192 对采样点。')];
+ case 'result':return [say('Finding  /  '+(result().pass?'Verified':'Rejected'),'判定  /  '+(result().pass?'通过验证':'拒绝认证')),
+ result().pass?say('The original still qualifies.','原件依然合格。'):say('The original fails its own test.','原件被副本驳回。'),
+ say('The first mark never changed. You changed the standard that judged it.','第一笔从未改变。你改变了判断它的标准。')];
+ }
+}
+function controls(){
+ switch(phase){
+ case 'draw':return btn('file',history.length?say('File trace','登记复描'):say('File mark','登记原件'),'primary',arrow,draw.length<2)+btn('clear',say('Redraw','重画'),'ghost','',!draw.length)+(history.length?btn('back',say('Back','返回'),'link'):'');
+ case 'choice':return btn('hand',say('Trace by hand','亲手复描'),'alt',pencil)+btn('machine',say('Delegate','机器代画'),'primary',rings);
+ case 'verify':return btn('verify',say('Resubmit original','重新提交原件'),'primary',arrow);
+ case 'result':return btn('archive',say('Open record','查看档案'),'primary',arrow)+btn('listen',playing?say('Stop','停止'):say('Listen to difference','听见偏差'),'alt',wave)+btn('restart',say('Start over','重新开始'),'link');
+ default:return '<span class="mono red">'+say('Processing','处理中')+' ···</span>';
+ }
+}
+function paintSlip(){
+ const V=history.map((s,i)=>'<div><span class="mono">'+digit(i)+' / '+method(i)+'</span><img src="'+fig(s.p,null,s.kind)+'" alt="'+method(i)+'"><div class="fine">Δ '+T.compare(first(),s.p).display.toFixed(2)+'%</div></div>').join('');
+ dlg.innerHTML='<nav class="recordbar">'+btn('print',say('Print / Save PDF','打印 / 另存 PDF'),'','↗')+btn('close',say('Close  ×','关闭  ×'),'')+'</nav>'+
+ '<article class="slip"><div class="sliphead"><b>'+say('Registry of Originals','原作登记处')+'</b><span>№ '+T.id(first())+'</span></div>'+
+ '<h3 id="recordTitle">'+say('Prove You’re the Original','请证明你是原作')+'</h3><p class="subtitle">'+say('A record of three acts of copying','三次复制的认证档案')+'</p>'+
+ '<img class="compare" alt="'+say('Superimposed first and last marks','首尾两笔的叠印')+'" src="'+fig(first(),last())+'"><div class="markkey">'+keys()+'<span>G00 / G03</span></div>'+
+ '<div class="marked"><div><div class="mono">'+say('Mean drift','平均偏移')+'</div><div class="metric">'+pct()+'</div></div><div><div class="mono">'+say('Tolerance','容差')+'</div><div class="metric">4.00%</div></div>'+stamp()+'</div>'+
+ '<div class="strip">'+V+'</div><p class="reading">'+say('The last copy set the standard. The first mark returned unchanged. Which of the two would you keep?','最后的副本确立了标准。第一笔原封不动地回到这里。你愿意留下哪一份？')+'</p>'+
+ '<p class="fine">'+say('Each line is sampled at 192 equally spaced points, including its endpoints. Drift is the mean gap between corresponding points, divided by the longer side of the first mark’s bounding box. A displayed drift of 4.00% or less passes. This rule belongs to the artwork. It cannot identify a person.','沿每条线等距取 192 点，含首尾。对应点的平均距离除以原件外接矩形长边得到偏移率，保留两位小数。偏移率不超过 4.00% 即通过。规则仅用于本作品，不能鉴定个人身份。')+'</p>'+
+ '<div class="slipfoot"><span>'+say('Specimen record','样本档案')+'</span><span>'+say('Drawn & heard locally','本地绘制与发声')+'　 1 / 1</span></div></article>';
+ $('#print').onclick=()=>window.print();
+ $('#close').onclick=()=>dlg.close();
+}
+function fig(A,B,kind){
+ const el=document.createElement('canvas');el.width=2200;el.height=946;
+ const c=el.getContext('2d');c.scale(2.2,2.2);
+ if(B)I.overlay(c,A,B);else I.path(c,A,{size:kind==='machine'?6:8,dry:kind!=='machine'});
+ return el.toDataURL('image/png');
+}
+function side(){
+ let V='';
+ for(let i=0;i<4;i++){
+   V+='<div class="version '+(i>=history.length?'pending':i===history.length-1?'fresh':'')+'"><div class="typeline"><span>G'+digit(i)+'</span><span>'+method(i)+'</span></div>'+(history[i]?'<canvas id="mini'+i+'" width="560" height="241" aria-label="'+method(i)+'"></canvas>':'')+'</div>';
+ }
+ const quote=history.length===0?say('The first mark stays on file.','第一笔将原样留存。'):history.length===1?say('The first mark sets the standard.','第一笔确立了初始标准。'):say('The latest copy sets the standard.','最新的副本就是标准。');
+ return '<aside class="side"><div class="sidehead">'+say('Lineage','谱系')+'<small>'+history.length+' / 4</small></div><div class="versions">'+V+'</div><div class="sideend">'+(phase==='result'?stamp():'<p>'+quote+'</p>')+'</div></aside>';
+}
+function caption(){
+ if(note)return '<span class="error">'+note+'</span>';
+ const n=history.length;
+ if(phase==='result'||phase==='scan')return keys()+'<span class="legendnum">'+(phase==='result'?say('Drift ','偏移 ')+pct()+say(' / Limit 4%',' / 上限 4%'):say('Point pairs','采样点对'))+'</span>';
+ if(phase==='draw')return '<span>'+say('Single stroke','单笔绘制')+'</span><span>'+(n?say('Ghost  /  ','参照  /  ')+'G'+digit(n-1):say('No data leaves this page','笔迹不离开本页'))+'</span>';
+ return '<span>'+say('Standard  /  ','标准  /  ')+'G'+digit(n-1)+'</span><span>'+say('Drift from original  ','相对原件偏移  ')+pct()+'</span>';
+}
+function scene(){
+ mast();
+ if(phase==='title'){title();return}
+ const [step,titleText,hint]=details();
+ main.innerHTML='<section class="stage"><div class="field"><div class="eyebrow">'+step+'</div><h2>'+titleText+'</h2><p class="hint">'+hint+'</p><div class="desk"><div class="frame"><canvas id="paper" aria-label="'+hint+'" width="1000" height="430"></canvas><div id="empty" class="mono" hidden>'+pencil+say('Draw here','在此绘制')+'</div><span class="tick t1"></span><span class="tick t2"></span><span class="tick t3"></span><span class="tick t4"></span><div class="mono" id="counter" hidden></div></div><div class="cap">'+caption()+'</div></div><div class="controls">'+controls()+'</div></div>'+side()+'</section>';
+ history.forEach((h,i)=>{
+   const el=$('#mini'+i), c=el.getContext('2d'); c.scale(.56,.56);
+   I.path(c,h.p,{size:h.kind==='machine'?8:11,dry:h.kind!=='machine'});
+ });
+ const cv=$('#paper');
+ if(phase==='draw'){
+   cv.onpointerdown=start;cv.onpointermove=move;cv.onpointerup=finish;
+   cv.onpointercancel=cancel;cv.onlostpointercapture=cancel;
+   cv.oncontextmenu=e=>e.preventDefault();
+ }
+ redraw();notify(titleText+' '+hint);
+}
+function redraw(){
+ const cv=$('#paper');if(!cv)return;
+ const c=I.fit(cv), n=history.length, empty=$('#empty'), count=$('#counter');
+ empty.hidden=!(phase==='draw'&&n===0&&!draw.length);
+ count.hidden=true;
+ const guide=(p,alpha=1)=>I.path(c,p,{size:4.9,alpha,dry:history.at(-1).kind!=='machine'});
+ if(phase==='draw'){
+   if(n){
+     guide(last(),.25);const p=last()[0];
+     c.globalAlpha=1;c.fillStyle=I.RED;c.beginPath();c.arc(p.x,p.y,7,0,2*Math.PI);c.fill();
+     I.pen(c,I.RED,1.2);c.beginPath();c.arc(p.x,p.y,13,0,2*Math.PI);c.stroke();
+   }
+   I.path(c,draw,{dry:true,size:5.6});
+ }else if(phase==='choice'||phase==='verify'){guide(last())}
+ else if(phase==='auto'){
+   guide(last(),.28);
+   I.path(c,target,{progress,size:4.8});
+   const p=target[Math.floor(progress*(T.N-1))];
+   I.pen(c,I.RED,1.2,1);I.segment(c,p.x-25,p.y,p.x+25,p.y);I.segment(c,p.x,p.y-25,p.x,p.y+25);c.beginPath();c.arc(p.x,p.y,13,0,2*Math.PI);c.stroke();
+ }else if(phase==='scan'||playing)I.overlay(c,first(),last(),progress,'scan');
+ else if(phase==='result')I.overlay(c,first(),last());
+ if(phase==='scan'||phase==='auto'||playing){
+   count.hidden=false;count.textContent=String(Math.round(progress*T.N)).padStart(3,'0')+' / '+T.N;
+ }
+}
+function go(next){
+ cancelAnimationFrame(frameid);pointer=null;S.lift();phase=next;document.body.dataset.phase=next;note='';draw=[];previousMark=null;progress=0;playing=false;
+ scene();
+ window.scrollTo(0,0);
+}
+function point(e){
+ const box=e.currentTarget.getBoundingClientRect();
+ return {x:T.clamp((e.clientX-box.left)/box.width)*1000,y:T.clamp((e.clientY-box.top)/box.height)*430,w:e.pointerType==='pen'?T.clamp(e.pressure*1.5+.35,.4,1.8):1};
+}
+function start(e){
+ if(pointer!==null||!e.isPrimary||e.button!==0)return;
+ e.preventDefault();S.unlock();pointer=e.pointerId;e.currentTarget.setPointerCapture(pointer);
+ // A stray tap or a cancelled gesture must not destroy a mark waiting to be filed.
+ previousMark=draw.length===T.N?draw:null;
+ draw=[point(e)];lastTime=e.timeStamp;note='';$('.cap').innerHTML=caption();
+ $('#file').disabled=true;$('#clear').disabled=true;redraw();
+}
+function move(e){
+ if(pointer===null||pointer!==e.pointerId)return;
+ const p=point(e),q=draw.at(-1),d=T.dist(p,q);
+ if(d<1)return;
+ const r=draw.at(-2),v=T.clamp(d/Math.max(1,e.timeStamp-lastTime)/1.5);
+ let b=0;
+ if(r)b=Math.acos(T.clamp(((q.x-r.x)*(p.x-q.x)+(q.y-r.y)*(p.y-q.y))/(d*T.dist(r,q)),-1,1))/Math.PI;
+ if(e.pointerType!=='pen')p.w=T.clamp(.70+(1-v)*.74+b*.42,.45,1.7);
+ S.touch(v,b,p.w/1.7);lastTime=e.timeStamp;draw.push(p);
+ if(draw.length>2304)draw=T.resample(draw,1152);
+ cancelAnimationFrame(frameid);frameid=requestAnimationFrame(redraw);
+}
+function finish(e){
+ if(e.pointerId!==pointer)return;
+ move(e);pointer=null;S.lift();
+ if(draw.length<2||T.span(draw)<36){
+   badLine(say('Make a longer mark, then lift your hand.','请画一条更长的线，再抬手。'));return;
+ }
+ draw=T.resample(draw);if(T.span(draw)<5){badLine(say('Try a wider gesture.','请扩大绘制范围。'));return}
+ previousMark=null;$('#file').disabled=false;$('#clear').disabled=false;redraw();
+}
+function badLine(msg){
+ draw=previousMark||[];previousMark=null;
+ if(draw.length){
+   $('#file').disabled=false;$('#clear').disabled=false;
+   note='';notify(say('Previous mark restored.','已恢复上一笔。'));
+ }else{note=msg;notify(msg)}
+ $('.cap').innerHTML=caption();redraw();
+}
+function cancel(e){
+ if(e.pointerId===pointer){pointer=null;S.lift();badLine(say('Stroke interrupted. Please draw again.','笔迹已中断，请重画。'))}
+}
+function file(kind,P){
+ history.push({kind,p:P.map(p=>({...p}))});S.cue('file');go(history.length<4?'choice':'verify');
+}
+function sweep(mode,A,B,seconds,end){
+ S.sweep(T.compare(A,B).signal,seconds,mode);
+ const startAt=performance.now();
+ const tick=now=>{
+    progress=T.clamp((now-startAt)/(seconds*1000));redraw();
+    if(progress>=1)end();else frameid=requestAnimationFrame(tick);
+ };
+ frameid=requestAnimationFrame(tick);
+}
+function stopReplay(){
+ if(!playing)return;
+ playing=false;S.stop();cancelAnimationFrame(frameid);progress=1;redraw();$('.controls').innerHTML=controls();
+}
+function activate(id){
+ if(id==='lang'){
+   if(pointer!==null)return;
+   cn=!cn;scene();return;
+ }
+ if(id==='sound'){
+   sound=!sound;if(sound)S.unlock();S.toggle(sound);soundLabel();if(sound)S.cue('choose');return;
+ }
+ if(pointer!==null)return;
+ S.unlock();
+ switch(id){
+   case 'begin':S.cue('open');go('draw');break;
+   case 'clear':go('draw');break;
+   case 'back':go('choice');break;
+   case 'file':if(draw.length===T.N)file(history.length?'hand':'original',draw);break;
+   case 'hand':S.cue('choose');go('draw');break;
+   case 'machine':
+     target=T.delegate(last());go('auto');
+     sweep('machine',last(),target,3.4,()=>file('machine',target));break;
+   case 'verify':
+     go('scan');sweep('scan',first(),last(),4.6,()=>{
+      S.cue(result().pass?'accept':'reject');go('result');
+     });break;
+   case 'listen':
+     if(playing){stopReplay();return}
+     if(!sound){sound=true;S.toggle(true);soundLabel()}
+     if(!S.ctx){notify(say('Audio unavailable. Showing the difference visually.','声音暂不可用，改用画面重放。'))}
+     playing=true;$('.controls').innerHTML=controls();
+     sweep('replay',first(),last(),5,stopReplay);break;
+   case 'restart':
+     stopReplay();S.cue('reset');history=[];target=null;dlg.innerHTML='';go('title');break;
+   case 'archive':stopReplay();paintSlip();dlg.showModal();dlg.scrollTop=0;break;
+ }
+}
+// Some touch browsers swallow the first compatibility click after a captured stroke.
+// A tap must begin and end on the same control without scrolling.
+let tap=null;
+const book=document.getElementById('book');
+book.addEventListener('touchstart',e=>{
+ const t=e.changedTouches[0],b=e.target.closest('button');
+ tap=b&&!b.disabled&&e.touches.length===1?{b,x:t.clientX,y:t.clientY}:null;
+},{passive:true});
+book.addEventListener('touchcancel',()=>{tap=null},{passive:true});
+book.addEventListener('touchend',e=>{
+ const a=tap;tap=null;
+ if(!a||!e.cancelable||a.b.disabled||!a.b.isConnected)return;
+ const t=e.changedTouches[0];
+ if(Math.hypot(a.x-t.clientX,a.y-t.clientY)>14||!a.b.contains(document.elementFromPoint(t.clientX,t.clientY)))return;
+ e.preventDefault();activate(a.b.id);
+},{passive:false});
+book.addEventListener('click',e=>{
+ const button=e.target.closest('button');if(button&&!button.disabled)activate(button.id);
+});
+window.addEventListener('resize',()=>{if(phase!=='title')redraw()});
+dlg.addEventListener('click',e=>{if(e.target===dlg){let b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()}});
+window.addEventListener('beforeprint',()=>{if(phase==='result'&&!dlg.open)paintSlip()});
+I.grain();scene();
+})();
+</script>
+</body>
+</html>
